@@ -1,0 +1,51 @@
+name: Disposable Ubuntu collector verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  collector:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build unprivileged and install the reviewed monitor
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y python3.12-venv libsystemd0
+          /usr/bin/python3.12 -m venv .build-env
+          .build-env/bin/python -m pip wheel --no-deps -w dist .
+          sudo /usr/bin/python3.12 -I -m venv /opt/servershield
+          sudo /opt/servershield/bin/python3 -I -m pip install --no-index --no-deps dist/*.whl
+          sudo install -D -m 0644 deploy/sysusers.d/servershield.conf /etc/sysusers.d/servershield.conf
+          sudo systemd-sysusers /etc/sysusers.d/servershield.conf
+          sudo install -m 0644 deploy/systemd/servershield-monitor.{socket,service} /etc/systemd/system/
+          sudo systemctl daemon-reload
+          sudo systemd-analyze verify servershield-monitor.service servershield-monitor.socket
+          sudo systemctl enable --now servershield-monitor.socket servershield-monitor.service
+      - name: Require authorization and a live snapshot after restart
+        run: |
+          set -euo pipefail
+          if /opt/servershield/bin/python3 -I -B -m servershield.client >/dev/null 2>&1; then
+            echo "Unexpected read before group membership"
+            exit 1
+          fi
+          sudo usermod -aG servershield-view "$USER"
+          for attempt in 1 2; do
+            sg servershield-view -c '/opt/servershield/bin/python3 -I -B -m servershield.client' |
+              /opt/servershield/bin/python3 -I -c '
+          import json,sys
+          from servershield.client import validate_snapshot
+          snapshot = validate_snapshot(json.load(sys.stdin))
+          assert snapshot["inventory"]["read_only"]
+          assert snapshot["history"]
+          assert "unavailable" not in snapshot["journal"].lower()
+          print("Live snapshot validated")'
+            sudo systemctl restart servershield-monitor.service
+          done
