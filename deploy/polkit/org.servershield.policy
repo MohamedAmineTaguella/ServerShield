@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <action id="org.servershield.inspect-audit">
+    <description>Check the default audit log file</description>
+    <message>Authenticate to check the size and modification time of the audit log.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

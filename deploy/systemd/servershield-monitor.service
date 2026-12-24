@@ -1,0 +1,34 @@
+[Unit]
+Description=ServerShield monitor
+Requires=servershield-monitor.socket
+After=servershield-monitor.socket
+
+[Service]
+Type=exec
+User=servershield
+Group=servershield
+SupplementaryGroups=systemd-journal
+StateDirectory=servershield
+StateDirectoryMode=0700
+Environment=SERVERSHIELD_RETENTION_DAYS=30
+ExecStart=/opt/servershield/bin/python3 -I -B -m servershield.service monitor
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+TasksMax=16
+MemoryMax=140M
+
+[Install]
+WantedBy=multi-user.target

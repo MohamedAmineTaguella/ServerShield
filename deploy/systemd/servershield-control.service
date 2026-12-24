@@ -1,0 +1,28 @@
+[Unit]
+Description=ServerShield control
+Requires=servershield-control.socket
+After=servershield-control.socket
+
+[Service]
+Type=exec
+User=root
+Group=root
+
+ExecStart=/opt/servershield/bin/python3 -I -B -m servershield.service control
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+TasksMax=16
+MemoryMax=96M

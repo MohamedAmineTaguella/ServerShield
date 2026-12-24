@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "targetRecoverySeconds": 60,
+  "proposedConfirmSeconds": 50,
+  "transitions": {
+    "idle": {"preview": "review"},
+    "review": {"authorize": "authorized", "cancel": "idle"},
+    "authorized": {"validate": "validated", "cancel": "idle"},
+    "validated": {"persistBackupAndPending": "pending", "cancel": "idle"},
+    "pending": {"verifyTimer": "armed", "failure": "restoring", "boot": "restoring"},
+    "armed": {"apply": "checking", "timeout": "restoring", "failure": "restoring", "boot": "restoring"},
+    "checking": {"verify": "waiting", "timeout": "restoring", "failure": "restoring", "boot": "restoring"},
+    "waiting": {"confirmBeforeDeadline": "committed", "timeout": "restoring", "undo": "restoring", "failure": "restoring", "boot": "restoring"},
+    "restoring": {"verifyBaseline": "restored", "failure": "locked", "boot": "restoring"},
+    "locked": {"retry": "restoring", "boot": "restoring"},
+    "committed": {},
+    "restored": {}
+  }
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServerShield · Screen design review</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fa;--ink:#14243b;--panel:white;--muted:#485b72;--line:#d8e0ea;--accent:#1956c4}
+@media(prefers-color-scheme:dark){:root{--bg:#101621;--ink:#edf3fc;--panel:#192334;--muted:#b6c5da;--line:#35435a;--accent:#92baff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui;display:grid;grid-template-columns:15rem 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:32px 24px;min-height:100vh}strong{font-size:1.25rem}strong span,a,small{color:var(--accent)}
+nav{display:grid;gap:8px;margin-top:40px}a{font-weight:600;text-underline-offset:4px}nav a{padding:8px 16px;border-radius:8px;text-decoration:none;color:var(--muted)}
+nav a:hover,body:has(#home:target) a[href="#home"].tab,body:has(#attacks:target) a[href="#attacks"].tab,body:has(#ports:target) a[href="#ports"].tab,body:has(#protection:target) a[href="#protection"].tab,body:has(#server:target) a[href="#server"].tab,body:has(#backups:target) a[href="#backups"].tab,body:has(#alerts:target) a[href="#alerts"].tab,body:has(#settings:target) a[href="#settings"].tab,body:has(#setup:target) a[href="#setup"].tab,body:has(#detail:target) a[href="#detail"].tab,body:has(#review:target) a[href="#review"].tab,body:not(:has(:target)) nav a:first-child{background:var(--accent);color:var(--panel)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+main{padding:40px clamp(16px,5vw,80px);max-width:78rem;width:100%;margin:auto;margin-top:0}
+header,footer{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);padding-bottom:16px;border-bottom:1px solid var(--line)}
+section{display:none;padding:40px 0}section:target,body:not(:has(:target)) #home{display:block}
+small{font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.2;margin:8px 0 32px;letter-spacing:-.035em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:16px;margin-bottom:24px}
+article{background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:16px}article:last-child:nth-child(odd){grid-column:1/-1}
+h2{font-size:1.1rem;margin:0}p{color:var(--muted);margin:8px 0 0}footer{border:0;font-size:.9rem}summary{cursor:pointer}
+@media(max-width:760px){body{display:block}aside{min-height:0;padding:16px}nav{display:flex;flex-wrap:wrap;margin-top:16px;gap:0}nav a{padding:8px}main{padding-top:16px}}
+</style>
+<aside><strong><span>◈</span> ServerShield</strong><nav aria-label="Screens">
+<a class="tab" href="#home">Home</a>
+<a class="tab" href="#attacks">Attacks</a>
+<a class="tab" href="#ports">Ports</a>
+<a class="tab" href="#protection">Protection</a>
+<a class="tab" href="#server">Server</a>
+<a class="tab" href="#backups">Backups</a>
+<a class="tab" href="#alerts">Alerts</a>
+<a class="tab" href="#settings">Settings</a>
+</nav></aside>
+<main><header><b>Design review · Phase 1</b><span>Offline walkthrough · No server actions</span></header>
+<section id="home" tabindex="-1"><small>Home</small><h1>What needs attention?</h1><div class="grid">
+<article><h2>Security score</h2><p>Show the checks behind the score. Withhold it when required checks are missing.</p></article>
+<article><h2>Today’s incidents</h2><p>Count grouped incidents since midnight in the server’s time zone. Show gaps alongside totals.</p></article>
+<article><h2>Open ports</h2><p>Separate listeners from firewall permissions and verified public access.</p></article>
+<article><h2>Server health</h2><p>CPU · RAM · Disk space · Disk activity · Network traffic. Each chart includes a text summary and sample time.</p></article>
+<article><h2>Three priorities</h2><p>Rank verified findings by impact and show the consequence of each fix. Emergency lockdown always opens a review.</p></article>
+</div><a href="#setup">Review first run →</a></section>
+<section id="attacks" tabindex="-1"><small>Attacks</small><h1>What reached this server?</h1><div class="grid">
+<article><h2>Live feed</h2><p>Search by address, user or path. Filter by time, severity, service, firewall decision and outcome. Pause scrolling while reading.</p></article>
+<article><h2>Grouped incidents</h2><p>Each row shows last seen, source, target, count, severity and a one-sentence explanation. Keep the current selection stable.</p></article>
+<article><h2>Map and list</h2><p>Plot only offline location matches. Keep unlocated sources in the list. Location is approximate. An address does not identify a person.</p></article>
+</div><a href="#detail">Inspect the evidence layout →</a></section>
+<section id="ports" tabindex="-1"><small>Ports</small><h1>Which services are exposed?</h1><div class="grid">
+<article><h2>Listening now</h2><p>Group by port and protocol. Expand to see address family, bind address, service, process and account.</p></article>
+<article><h2>Firewall permissions</h2><p>Include allowed ports with no listener. Show exposure by source range. A provider firewall can still block traffic.</p></article>
+<article><h2>Published containers</h2><p>Check forwarded traffic separately. A Docker port can bypass the host firewall. Flag databases with broad access.</p></article>
+<article><h2>Change access</h2><p>A row switch opens a review. Add one port or a range, choose TCP or UDP, allowed sources and expiry. Stopping a service is a separate action.</p></article>
+</div><a href="#review">Walk through closing a port →</a></section>
+<section id="protection" tabindex="-1"><small>Protection</small><h1>Reduce the risk of losing access</h1><div class="grid">
+<article><h2>Sign-in</h2><p>Show key verification, root login and password access independently. Keep password access until a fresh key test passes.</p></article>
+<article><h2>Network and updates</h2><p>Review default-deny rules, temporary bans, trusted addresses and automatic security updates individually. Each step is optional.</p></article>
+<article><h2>Extra safeguards</h2><p>Offer logging consent and local checks. Explain that country blocks can exclude real users and VPNs can bypass them.</p></article>
+<article><h2>Emergency lockdown</h2><p>Show exactly which management connection and trusted ranges stay open. Abort if the connection cannot be identified.</p></article>
+</div><a href="#review">Inspect the safety review →</a></section>
+<section id="server" tabindex="-1"><small>Server</small><h1>What is running?</h1><div class="grid">
+<article><h2>Services and processes</h2><p>Sort by resource use. Review start, stop, restart and startup changes separately.</p></article>
+<article><h2>Accounts and access</h2><p>Show admin rights, public key fingerprints, active sessions and login history. Verify session identity before ending it.</p></article>
+<article><h2>Updates and disk</h2><p>Separate security fixes, explain reboot impact, track installation progress and preview cleanup by file category.</p></article>
+<article><h2>Websites and containers</h2><p>Show uptime, certificate renewal, published ports and escaped logs. Explain unavailable permissions.</p></article>
+<article><h2>Maintenance</h2><p>Review scheduled tasks, plain-language logs, integrity findings, malware and rootkit scans with coverage dates.</p></article>
+</div><a href="#ports">Review network access →</a></section>
+<section id="backups" tabindex="-1"><small>Backups</small><h1>Can you recover?</h1><div class="grid">
+<article><h2>Schedules</h2><p>Choose configuration, folders or databases. Show encryption, destination, next run and last result.</p></article>
+<article><h2>Restore points</h2><p>Separate successful copies from tested restores. Include size and retention. Offer a manual backup.</p></article>
+<article><h2>Restore safely</h2><p>Test in isolation first. Show overwritten files and a recovery copy before approving a live restore.</p></article>
+</div><a href="#server">Review server storage →</a></section>
+<section id="alerts" tabindex="-1"><small>Alerts</small><h1>How will you hear about trouble?</h1><div class="grid">
+<article><h2>Delivery</h2><p>Desktop, email and Telegram each show consent, delivery health, last successful test and the next retry.</p></article>
+<article><h2>Alert policy</h2><p>Set severity, quiet hours and duplicate limits. Explain immediate critical delivery and what leaves the server.</p></article>
+<article><h2>External heartbeat</h2><p>Show which external service checks for missed signals. A stopped agent cannot send its own outage alert.</p></article>
+<article><h2>Weekly report</h2><p>Review recipients and redactions before enabling PDF delivery.</p></article>
+</div><a href="#settings">Review data preferences →</a></section>
+<section id="settings" tabindex="-1"><small>Settings</small><h1>Choose what to keep and share</h1><div class="grid">
+<article><h2>Appearance</h2><p>Simple or Advanced · System, light or dark · Language · Text size · Reduced motion</p></article>
+<article><h2>Data and privacy</h2><p>Review retention by age and size. Offline location is separate from optional DNS and third-party reputation queries.</p></article>
+<article><h2>Trusted addresses</h2><p>Separate administrator ranges from trusted proxy networks. Preview overlaps and the effect on existing bans.</p></article>
+<article><h2>Connections</h2><p>Manage server profiles and verified host fingerprints. Export settings without tokens, passwords or private keys.</p></article>
+</div><a href="#setup">Review connection setup →</a></section>
+<section id="setup" tabindex="-1"><small>First run</small><h1>Where is your server?</h1><div class="grid">
+<article><h2>1 · Choose a connection</h2><p>Local checks this Linux desktop. Remote connects through SSH. On Windows and macOS begin with Remote.</p></article>
+<article><h2>2 · Verify the server</h2><p>Compare its host fingerprint with the provider console. Stop if the fingerprint changes unexpectedly.</p></article>
+<article><h2>3 · Review installation</h2><p>Show detected distribution, CPU architecture, dependencies, permissions and disk budget. Ask separately about extra repositories.</p></article>
+<article><h2>4 · Check coverage</h2><p>Explain which sources are readable and when collection starts. Offer read-only access when changes cannot be protected.</p></article>
+</div><a href="#home">See the dashboard layout →</a></section>
+<section id="detail" tabindex="-1"><small>Incident detail</small><h1>What happened next?</h1><div class="grid">
+<article><h2>Source and target</h2><p>Address, approximate country, network owner, reverse DNS, first and last seen, history, attempt count, service, port, user and path.</p></article>
+<article><h2>Firewall decision</h2><p>Allowed, Blocked or Unknown. Link the specific observation supporting the decision.</p></article>
+<article><h2>Outcome</h2><p>Failed, Succeeded or Unknown. Keep successful sign-ins visible even within a group of failures.</p></article>
+<article><h2>Session timeline</h2><p>Show only commands, processes and file changes linked to recorded audit events. State when auditing began. Raw evidence opens as escaped text.</p></article>
+<article><h2>Recommended action</h2><p>Explain severity. Review temporary or permanent blocks, trust, end session, export or draft an abuse report. Sending requires a separate decision.</p></article>
+</div><a href="#attacks">Back to the feed layout →</a></section>
+<section id="review" tabindex="-1"><small>Change review</small><h1>Before changing access</h1><div class="grid">
+<article><h2>1 · Select the port switch</h2><p>Keep the host, service, protocol, address family and affected users visible. Refuse changes that could cut off management.</p></article>
+<article><h2>2 · Apply after review</h2><p>Show the exact policy difference and recovery deadline. Validate, save a recovery copy and verify the timer before applying.</p></article>
+<article><h2>3 · Keep or undo</h2><p>Show remaining server time and verification results. Keep requires fresh access proof. With no confirmation, the server restores the previous rules.</p></article>
+<article><h2>After reconnection</h2><p>Read the saved transaction result. Show Restored only after verification. If recovery failed, lock further changes and show the recovery instructions.</p></article>
+</div><a href="#ports">Return to the ports layout →</a></section>
+<footer><details><summary>How every screen handles missing data</summary><p>While checking, keep the last reading with its age. Distinguish an empty result from missing permission. After a failure, explain the cause and offer a retry. Only verified changes receive a success message.</p></details><a href="#setup">First run</a></footer></main></html>

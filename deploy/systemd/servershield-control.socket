@@ -1,0 +1,15 @@
+[Unit]
+Description=ServerShield control socket
+
+[Socket]
+ListenStream=/run/servershield/control.sock
+SocketUser=root
+SocketGroup=servershield-view
+SocketMode=0660
+DirectoryMode=0755
+Accept=no
+Backlog=16
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

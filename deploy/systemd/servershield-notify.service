@@ -1,0 +1,27 @@
+[Unit]
+Description=ServerShield optional off-host notifications
+After=servershield-monitor.service network-online.target
+Wants=servershield-monitor.service network-online.target
+
+[Service]
+Type=exec
+User=servershield-notify
+Group=servershield-notify
+StateDirectory=servershield-notify
+StateDirectoryMode=0700
+LoadCredentialEncrypted=delivery:/etc/credstore.encrypted/servershield-delivery
+ExecStart=/opt/servershield/bin/python3 -I -B -m servershield.notify
+Restart=on-failure
+RestartSec=30
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

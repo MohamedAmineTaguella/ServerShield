@@ -1,0 +1,24 @@
+[password]
+count = 5
+seconds = 600
+severity = "Medium"
+
+[usernames]
+count = 5
+seconds = 600
+severity = "Medium"
+
+[ports]
+count = 10
+seconds = 60
+severity = "Low"
+
+[web]
+count = 10
+seconds = 60
+severity = "Medium"
+
+[breakin]
+count = 5
+seconds = 600
+severity = "Critical"
